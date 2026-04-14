@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { serveStatic } from 'hono/cloudflare-workers'
 import { renderer } from './renderer'
 import { Navbar, Footer, InquiryForm, Breadcrumb, ProductCard } from './components'
 import productsRoute from './routes/products'
@@ -16,6 +17,10 @@ app.use('*', cors({
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowHeaders: ['Content-Type', 'X-Admin-Token'],
 }))
+
+// Serve static assets (images, js, css, favicon)
+app.use('/static/*', serveStatic({ root: './' }))
+app.use('/images/*', serveStatic({ root: './public' }))
 
 app.use('*', renderer)
 
