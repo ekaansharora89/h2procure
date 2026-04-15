@@ -82,7 +82,7 @@ app.get('/', async (c) => {
               Systems in India
             </h1>
             <p class="text-lg md:text-xl text-blue-100 leading-relaxed mb-8 max-w-2xl">
-              HyProcure connects EPCs, OEMs, and researchers with verified suppliers of electrolyzers, fuel cells, storage systems, and balance-of-plant components across the hydrogen value chain.
+              H2Procure connects EPCs, OEMs, and researchers with verified suppliers of electrolyzers, fuel cells, storage systems, and balance-of-plant components across the hydrogen value chain.
             </p>
             <div class="flex flex-wrap gap-3">
               <a href="/products" class="btn-accent px-6 py-3.5 rounded-xl font-semibold text-base flex items-center gap-2 shadow-lg">
@@ -112,10 +112,10 @@ app.get('/', async (c) => {
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { icon: 'fa-atom', title: 'Hydrogen-Only', desc: 'Dedicated to the hydrogen value chain', color: 'text-primary' },
+              { icon: 'fa-atom', title: 'H2-Focus', desc: 'Dedicated to the hydrogen value chain', color: 'text-primary' },
               { icon: 'fa-industry', title: 'B2B Sourcing', desc: 'For EPCs, OEMs & researchers', color: 'text-accent' },
-              { icon: 'fa-file-pdf', title: 'Technical Data', desc: 'Datasheets & specs available', color: 'text-green-600' },
-              { icon: 'fa-map-marker-alt', title: 'India-Focused', desc: 'Local sourcing & support', color: 'text-purple-600' },
+              { icon: 'fa-file-pdf', title: 'Technical Data', desc: 'Data sheets & specs available', color: 'text-green-600' },
+              { icon: 'fa-map-marker-alt', title: 'India-First', desc: 'Local sourcing & support', color: 'text-purple-600' },
             ].map(item => (
               <div class="bg-white rounded-xl p-4 flex items-center gap-3 shadow-sm border border-gray-100">
                 <div class={`w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0 ${item.color}`}>
@@ -209,15 +209,15 @@ app.get('/', async (c) => {
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
           <div class="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <span class="text-xs font-bold text-accent uppercase tracking-widest">Why HyProcure</span>
+              <span class="text-xs font-bold text-accent uppercase tracking-widest">Why H2Procure</span>
               <h2 class="font-display text-3xl font-bold text-gray-900 mt-2 mb-4">Built for India's Hydrogen Industry</h2>
-              <p class="text-gray-500 leading-relaxed mb-8">India's Green Hydrogen Mission targets 5 MMT of production by 2030. HyProcure is the dedicated sourcing layer — technical, trustworthy, and India-first.</p>
+              <p class="text-gray-500 leading-relaxed mb-8">Supporting India's Green Hydrogen Mission.<br/>H2Procure is the dedicated sourcing layer — technical, trustworthy, and India-first.</p>
               <div class="space-y-4">
                 {[
                   { icon: 'fa-search', title: 'Technical-First Discovery', desc: 'Specifications, datasheets, and certifications front and center. No fluff.' },
                   { icon: 'fa-handshake', title: 'Direct Supplier Connect', desc: 'Inquiries routed to verified suppliers for fast response times.' },
                   { icon: 'fa-flag', title: 'India-Focused Sourcing', desc: 'Local importers, OEM distributors, and indigenous manufacturers.' },
-                  { icon: 'fa-shield-alt', title: 'Centralized Quality Control', desc: 'Admin-approved listings ensure only credible products appear.' },
+                  { icon: 'fa-shield-alt', title: 'Centralized Quality Control', desc: 'Admin-approved listings ensure only credible products are listed.' },
                 ].map(item => (
                   <div class="flex gap-4">
                     <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -269,7 +269,7 @@ app.get('/', async (c) => {
 
       <Footer />
     </div>,
-    { title: 'HyProcure – India\'s Hydrogen Sourcing Platform' }
+    { title: 'H2Procure – India\'s Hydrogen Sourcing Platform' }
   )
 })
 
@@ -314,7 +314,7 @@ app.get('/products', async (c) => {
     console.error('Products page error:', e)
   }
 
-  const title = currentCategory ? `${currentCategory.name} – HyProcure` : 'All Products – HyProcure'
+  const title = currentCategory ? `${currentCategory.name} – H2Procure` : 'All Products – H2Procure'
 
   return c.render(
     <div class="flex flex-col min-h-screen">
@@ -483,7 +483,7 @@ app.get('/products/:slug', async (c) => {
         </div>
         <Footer />
       </div>,
-      { title: 'Product Not Found – HyProcure' }
+      { title: 'Product Not Found – H2Procure' }
     )
   }
 
@@ -698,7 +698,7 @@ app.get('/products/:slug', async (c) => {
         }
       `}} />
     </div>,
-    { title: `${(product as any).name} – HyProcure` }
+    { title: `${(product as any).name} – H2Procure` }
   )
 })
 
@@ -886,7 +886,7 @@ app.get('/services', async (c) => {
 
       <Footer />
     </div>,
-    { title: 'Services – HyProcure' }
+    { title: 'Services – H2Procure' }
   )
 })
 
@@ -899,7 +899,7 @@ app.get('/about', (c) => {
       <div class="bg-primary text-white py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
           <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
-          <h1 class="font-display text-3xl font-bold">About HyProcure</h1>
+          <h1 class="font-display text-3xl font-bold">About H2Procure</h1>
           <p class="text-blue-200 mt-2">India's first dedicated B2B platform for hydrogen economy sourcing</p>
         </div>
       </div>
@@ -911,7 +911,7 @@ app.get('/about', (c) => {
             <span class="text-xs font-bold text-accent uppercase tracking-widest">Our Mission</span>
             <h2 class="font-display text-3xl font-bold text-gray-900 mt-2 mb-4">Accelerating India's Hydrogen Economy</h2>
             <p class="text-gray-600 leading-relaxed mb-4">India has set an ambitious target under the National Green Hydrogen Mission — 5 MMT of green hydrogen production by 2030. To achieve this, the supply chain for hydrogen components needs to be transparent, accessible, and technically rigorous.</p>
-            <p class="text-gray-600 leading-relaxed mb-4">HyProcure was built as the sourcing infrastructure for this transformation. We provide a structured, technical-first platform where buyers can discover, evaluate, and procure hydrogen-related products and services efficiently.</p>
+            <p class="text-gray-600 leading-relaxed mb-4">H2Procure was built as the sourcing infrastructure for this transformation. We provide a structured, technical-first platform where buyers can discover, evaluate, and procure hydrogen-related products and services efficiently.</p>
             <p class="text-gray-600 leading-relaxed">We are not a general marketplace. We are the dedicated sourcing layer for the hydrogen economy — focused on quality, technical accuracy, and India-first supply chain development.</p>
           </div>
           <div class="bg-gradient-to-br from-primary-50 to-blue-50 rounded-2xl p-8">
@@ -936,7 +936,7 @@ app.get('/about', (c) => {
         <div class="mb-16">
           <div class="text-center mb-8">
             <span class="text-xs font-bold text-accent uppercase tracking-widest">Platform Value</span>
-            <h2 class="font-display text-2xl font-bold text-gray-900 mt-2">What HyProcure Does</h2>
+            <h2 class="font-display text-2xl font-bold text-gray-900 mt-2">What H2Procure Does</h2>
           </div>
           <div class="grid md:grid-cols-3 gap-6">
             {[
@@ -988,8 +988,8 @@ app.get('/about', (c) => {
 
         {/* CTA */}
         <div class="bg-primary rounded-2xl p-8 text-center text-white">
-          <h3 class="font-display text-2xl font-bold mb-3">Partner With HyProcure</h3>
-          <p class="text-blue-200 mb-6">Are you a hydrogen equipment manufacturer or distributor? Get your products listed on India's fastest-growing hydrogen sourcing platform.</p>
+          <h3 class="font-display text-2xl font-bold mb-3">Partner With H2Procure</h3>
+          <p class="text-blue-200 mb-6">Are you a hydrogen equipment manufacturer or distributor? Get your products listed on India's fastest-growing H2 sourcing platform.</p>
           <a href="/contact" class="btn-accent px-8 py-3 rounded-xl font-semibold inline-flex items-center gap-2">
             <i class="fas fa-handshake"></i> Get in Touch
           </a>
@@ -998,7 +998,7 @@ app.get('/about', (c) => {
 
       <Footer />
     </div>,
-    { title: 'About HyProcure – India\'s Hydrogen Sourcing Platform' }
+    { title: 'About H2Procure – India\'s Hydrogen Sourcing Platform' }
   )
 })
 
@@ -1024,8 +1024,8 @@ app.get('/contact', (c) => {
               <h3 class="font-semibold text-gray-900 mb-4">Get in Touch</h3>
               <div class="space-y-4 text-sm">
                 {[
-                  { icon: 'fa-envelope', title: 'Email', val: 'info@hyprocure.com', link: 'mailto:info@hyprocure.com' },
-                  { icon: 'fa-phone', title: 'Phone', val: '+91 80 4567 8900', link: 'tel:+918045678900' },
+                  { icon: 'fa-envelope', title: 'Email', val: 'admin@h2network.in', link: 'mailto:admin@h2network.in' },
+                  { icon: 'fa-phone', title: 'Phone', val: '+91 7982604147', link: 'tel:+917982604147' },
                   { icon: 'fa-map-marker-alt', title: 'Location', val: 'Bengaluru, Karnataka, India – 560001', link: null },
                   { icon: 'fa-clock', title: 'Working Hours', val: 'Mon–Sat: 9 AM – 6 PM IST', link: null },
                 ].map(c => (
@@ -1051,7 +1051,7 @@ app.get('/contact', (c) => {
                 <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i>Technical spec hosting</li>
                 <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i>Direct inquiry routing</li>
               </ul>
-              <a href="mailto:partners@hyprocure.com" class="btn-accent px-4 py-2 rounded-lg text-sm font-medium block text-center">
+              <a href="mailto:admin@h2network.in" class="btn-accent px-4 py-2 rounded-lg text-sm font-medium block text-center">
                 Become a Supplier Partner
               </a>
             </div>
@@ -1117,7 +1117,7 @@ app.get('/contact', (c) => {
 
       <Footer />
     </div>,
-    { title: 'Contact – HyProcure' }
+    { title: 'Contact – H2Procure' }
   )
 })
 
@@ -1159,11 +1159,11 @@ app.get('/admin/login', (c) => {
         </form>
         
         <p class="text-center text-xs text-gray-400 mt-6">
-          HyProcure Admin Portal — Authorized Access Only
+          H2Procure Admin Portal — Authorized Access Only
         </p>
       </div>
     </div>,
-    { title: 'Admin Login – HyProcure' }
+    { title: 'Admin Login – H2Procure' }
   )
 })
 
@@ -1477,7 +1477,7 @@ app.get('/admin', (c) => {
         </div>
       </div>
     </div>,
-    { title: 'Admin Dashboard – HyProcure' }
+    { title: 'Admin Dashboard – H2Procure' }
   )
 })
 
@@ -1533,7 +1533,7 @@ app.get('/services/:slug', async (c) => {
       </div>
       <Footer />
     </div>,
-    { title: `${service.name} – HyProcure` }
+    { title: `${service.name} – H2Procure` }
   )
 })
 

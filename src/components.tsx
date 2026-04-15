@@ -1,4 +1,4 @@
-// Shared layout components for HyProcure
+// Shared layout components for H2Procure
 
 export const Navbar = ({ currentPath = '/' }: { currentPath?: string }) => (
   <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
@@ -7,8 +7,8 @@ export const Navbar = ({ currentPath = '/' }: { currentPath?: string }) => (
       <div class="hidden md:flex justify-between items-center py-1.5 border-b border-gray-100 text-xs text-gray-500">
         <span><i class="fas fa-map-marker-alt mr-1 text-accent"></i>India's Hydrogen Sourcing Platform</span>
         <div class="flex gap-4">
-          <a href="mailto:info@hyprocure.com" class="hover:text-primary transition-colors"><i class="fas fa-envelope mr-1"></i>info@hyprocure.com</a>
-          <a href="/contact" class="hover:text-primary transition-colors"><i class="fas fa-phone mr-1"></i>+91 80 4567 8900</a>
+          <a href="mailto:admin@h2network.in" class="hover:text-primary transition-colors"><i class="fas fa-envelope mr-1"></i>admin@h2network.in</a>
+          <a href="tel:+917982604147" class="hover:text-primary transition-colors"><i class="fas fa-phone mr-1"></i>+91 7982604147</a>
         </div>
       </div>
       {/* Main nav */}
@@ -19,7 +19,7 @@ export const Navbar = ({ currentPath = '/' }: { currentPath?: string }) => (
             <span class="text-white font-bold text-lg font-display">H</span>
           </div>
           <div>
-            <span class="font-display font-bold text-xl text-primary">Hy</span>
+            <span class="font-display font-bold text-xl text-primary">H2</span>
             <span class="font-display font-bold text-xl text-accent">Procure</span>
             <div class="text-[10px] text-gray-400 leading-none -mt-0.5 hidden sm:block">Hydrogen Sourcing Platform</div>
           </div>
@@ -103,7 +103,7 @@ export const Footer = () => (
               <span class="text-white font-bold text-lg font-display">H</span>
             </div>
             <div>
-              <span class="font-display font-bold text-xl text-white">Hy</span>
+              <span class="font-display font-bold text-xl text-white">H2</span>
               <span class="font-display font-bold text-xl text-accent">Procure</span>
             </div>
           </div>
@@ -139,7 +139,7 @@ export const Footer = () => (
           </ul>
           <h4 class="font-semibold text-white mt-6 mb-4 text-sm uppercase tracking-wider">Company</h4>
           <ul class="space-y-2 text-sm">
-            <li><a href="/about" class="hover:text-white hover:translate-x-1 inline-block transition-all text-gray-400">About HyProcure</a></li>
+            <li><a href="/about" class="hover:text-white hover:translate-x-1 inline-block transition-all text-gray-400">About H2Procure</a></li>
             <li><a href="/contact" class="hover:text-white hover:translate-x-1 inline-block transition-all text-gray-400">Contact Us</a></li>
           </ul>
         </div>
@@ -148,8 +148,8 @@ export const Footer = () => (
         <div>
           <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Get in Touch</h4>
           <div class="space-y-3 text-sm text-gray-400">
-            <div class="flex gap-3"><i class="fas fa-envelope mt-0.5 text-accent w-4"></i><div><a href="mailto:info@hyprocure.com" class="hover:text-white transition-colors">info@hyprocure.com</a></div></div>
-            <div class="flex gap-3"><i class="fas fa-phone mt-0.5 text-accent w-4"></i><div>+91 80 4567 8900</div></div>
+            <div class="flex gap-3"><i class="fas fa-envelope mt-0.5 text-accent w-4"></i><div><a href="mailto:admin@h2network.in" class="hover:text-white transition-colors">admin@h2network.in</a></div></div>
+            <div class="flex gap-3"><i class="fas fa-phone mt-0.5 text-accent w-4"></i><div>+91 7982604147</div></div>
             <div class="flex gap-3"><i class="fas fa-map-marker-alt mt-0.5 text-accent w-4"></i><div>Bengaluru, Karnataka<br/>India – 560001</div></div>
           </div>
           <div class="mt-6 p-3 bg-gray-800 rounded-lg border border-gray-700">
@@ -163,7 +163,7 @@ export const Footer = () => (
       </div>
 
       <div class="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-        <p>© 2025 HyProcure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
+        <p>© 2025 H2Procure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
         <div class="flex gap-4">
           <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
           <a href="#" class="hover:text-gray-300 transition-colors">Terms of Use</a>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+  <rect width="400" height="300" fill="#004AAD"/>
+  <rect x="20" y="20" width="360" height="260" rx="8" fill="#004AAD" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+  <circle cx="200" cy="100" r="50" fill="rgba(255,255,255,0.15)"/>
+  <text x="200" y="108" font-family="Arial,sans-serif" font-size="32" font-weight="bold" fill="rgba(255,255,255,0.3)" text-anchor="middle">H2</text>
+    <text x="200" y="175" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">Alkaline Electrolyzer</text>
+  <text x="200" y="205" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">Module 100kW</text>
+  <text x="200" y="270" font-family="Arial,sans-serif" font-size="11" fill="rgba(255,255,255,0.5)" text-anchor="middle">H2Procure · India's Hydrogen Platform</text>
+</svg>
