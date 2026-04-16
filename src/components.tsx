@@ -162,11 +162,30 @@ export const Footer = () => (
         </div>
       </div>
 
-      <div class="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-        <p>© 2025 H2Procure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
-        <div class="flex gap-4">
-          <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
-          <a href="#" class="hover:text-gray-300 transition-colors">Terms of Use</a>
+      {/* H2NI Initiative Strip */}
+      <div class="mt-10 pt-8 border-t border-gray-800">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+          <div class="flex items-center gap-3 bg-gray-800/60 border border-gray-700 rounded-xl px-5 py-3">
+            <img
+              src="/images/h2ni-logo-icon.png"
+              alt="Hydrogen Network India"
+              class="h-8 w-auto object-contain opacity-85"
+              loading="lazy"
+            />
+            <div class="border-l border-gray-600 pl-3">
+              <p class="text-[10px] text-gray-500 uppercase tracking-widest font-semibold leading-none mb-0.5">An Initiative by</p>
+              <a href="#" class="text-sm font-semibold text-gray-300 hover:text-white transition-colors leading-none">
+                Hydrogen Network India (H2NI)
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <p>© 2025 H2Procure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
+          <div class="flex gap-4">
+            <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
+            <a href="#" class="hover:text-gray-300 transition-colors">Terms of Use</a>
+          </div>
         </div>
       </div>
     </div>

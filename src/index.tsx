@@ -97,6 +97,20 @@ app.get('/', async (c) => {
               <div class="flex items-center gap-2"><i class="fas fa-check-circle text-green-400"></i>India-Focused Sourcing</div>
               <div class="flex items-center gap-2"><i class="fas fa-check-circle text-green-400"></i>Direct Supplier Connect</div>
             </div>
+
+            {/* H2NI Initiative Strip */}
+            <div class="mt-8 inline-flex items-center gap-3 bg-white/8 border border-white/15 rounded-xl px-4 py-2.5 backdrop-blur-sm">
+              <img
+                src="/images/h2ni-logo-icon.png"
+                alt="Hydrogen Network India"
+                class="h-8 w-auto object-contain opacity-90"
+                loading="lazy"
+              />
+              <div class="border-l border-white/20 pl-3">
+                <p class="text-[10px] text-blue-300 uppercase tracking-widest font-semibold leading-none mb-0.5">An Initiative by</p>
+                <p class="text-sm font-semibold text-white leading-none">Hydrogen Network India</p>
+              </div>
+            </div>
           </div>
         </div>
         {/* Decorative wave */}
@@ -952,6 +966,69 @@ app.get('/about', (c) => {
                 <p class="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* H2NI Initiative Section */}
+        <div class="mb-16">
+          {/* Subtle divider */}
+          <div class="flex items-center gap-4 mb-10">
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-widest px-2">About the Initiative</span>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+          </div>
+
+          <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-8">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+              {/* Left: Logo */}
+              <div class="flex-shrink-0 flex flex-col items-center md:items-start gap-3">
+                <img
+                  src="/images/h2ni-logo-icon.png"
+                  alt="Hydrogen Network India Logo"
+                  class="w-24 h-24 object-contain"
+                  loading="lazy"
+                />
+                <img
+                  src="/images/h2ni-logo-banner.png"
+                  alt="Hydrogen Network India"
+                  class="h-8 w-auto object-contain"
+                  loading="lazy"
+                />
+              </div>
+
+              {/* Right: Content */}
+              <div class="flex-1">
+                <div class="mb-1">
+                  <span class="text-xs font-bold text-primary uppercase tracking-widest">Backed By</span>
+                </div>
+                <h2 class="font-display text-2xl font-bold text-gray-900 mb-4">
+                  An Initiative by Hydrogen Network India (H2NI)
+                </h2>
+                <p class="text-gray-600 leading-relaxed mb-4">
+                  Hydrogen Network India (H2NI) is a dedicated platform focused on building industry-ready talent and capabilities for the Indian hydrogen ecosystem under the National Green Hydrogen Mission (NGHM).
+                </p>
+                <p class="text-gray-600 leading-relaxed">
+                  Through this platform, we address one of the key challenges in India's hydrogen landscape — a fragmented and opaque supply chain. By enabling structured visibility of suppliers, technologies, and capabilities through platforms like H2Procure, H2NI aims to streamline sourcing, improve the discovery of indigenous solutions, and facilitate stronger connections between manufacturers, EPCs, and end users.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <div class="inline-flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 shadow-sm">
+                    <i class="fas fa-leaf text-green-500 text-xs"></i>
+                    National Green Hydrogen Mission
+                  </div>
+                  <div class="inline-flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 shadow-sm">
+                    <i class="fas fa-users text-primary text-xs"></i>
+                    Industry-Ready Talent
+                  </div>
+                  <div class="inline-flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 shadow-sm">
+                    <i class="fas fa-link text-accent text-xs"></i>
+                    Supply Chain Visibility
+                  </div>
+                </div>
+                <a href="#" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors">
+                  Learn more about H2NI <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
