@@ -983,15 +983,10 @@ app.get('/about', (c) => {
               {/* Left: Logo */}
               <div class="flex-shrink-0 flex flex-col items-center md:items-start gap-3">
                 <img
-                  src="/images/h2ni-logo-icon.png"
-                  alt="Hydrogen Network India Logo"
-                  class="w-24 h-24 object-contain"
-                  loading="lazy"
-                />
-                <img
                   src="/images/h2ni-logo-banner.png"
                   alt="Hydrogen Network India"
-                  class="h-8 w-auto object-contain"
+                  class="object-contain"
+                  style="width:323px;height:82px;"
                   loading="lazy"
                 />
               </div>
@@ -999,16 +994,16 @@ app.get('/about', (c) => {
               {/* Right: Content */}
               <div class="flex-1">
                 <div class="mb-1">
-                  <span class="text-xs font-bold text-primary uppercase tracking-widest">Backed By</span>
+                  <span class="text-xs font-bold text-primary uppercase tracking-widest">CREATED By</span>
                 </div>
                 <h2 class="font-display text-2xl font-bold text-gray-900 mb-4">
-                  An Initiative by Hydrogen Network India (H2NI)
+                  Hydrogen Network India
                 </h2>
                 <p class="text-gray-600 leading-relaxed mb-4">
                   Hydrogen Network India (H2NI) is a dedicated platform focused on building industry-ready talent and capabilities for the Indian hydrogen ecosystem under the National Green Hydrogen Mission (NGHM).
                 </p>
                 <p class="text-gray-600 leading-relaxed">
-                  Through this platform, we address one of the key challenges in India's hydrogen landscape — a fragmented and opaque supply chain. By enabling structured visibility of suppliers, technologies, and capabilities through platforms like H2Procure, H2NI aims to streamline sourcing, improve the discovery of indigenous solutions, and facilitate stronger connections between manufacturers, EPCs, and end users.
+                  As a B2B sourcing platform, H2Procure enables structured visibility of suppliers, technologies, and capabilities, helping to streamline sourcing, improve the discovery of indigenous solutions, and facilitate stronger connections between manufacturers, EPCs, and end users.
                 </p>
                 <div class="mt-6 flex flex-wrap gap-3">
                   <div class="inline-flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 shadow-sm">
