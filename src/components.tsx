@@ -15,9 +15,7 @@ export const Navbar = ({ currentPath = '/' }: { currentPath?: string }) => (
       <div class="flex items-center justify-between h-16">
         {/* Logo */}
         <a href="/" class="flex items-center gap-2 group">
-          <div class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
-            <span class="text-white font-bold text-lg font-display">H</span>
-          </div>
+          <img src="/images/h2ni-logo-icon.png" alt="H2Procure" class="w-9 h-9 object-contain" />
           <div>
             <span class="font-display font-bold text-xl text-primary">H2</span>
             <span class="font-display font-bold text-xl text-accent">Procure</span>
@@ -99,9 +97,7 @@ export const Footer = () => (
         {/* Brand */}
         <div class="lg:col-span-1">
           <div class="flex items-center gap-2 mb-4">
-            <div class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
-              <span class="text-white font-bold text-lg font-display">H</span>
-            </div>
+            <img src="/images/h2ni-logo-icon.png" alt="H2Procure" class="w-9 h-9 object-contain" />
             <div>
               <span class="font-display font-bold text-xl text-white">H2</span>
               <span class="font-display font-bold text-xl text-accent">Procure</span>
