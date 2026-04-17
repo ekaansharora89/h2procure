@@ -146,7 +146,7 @@ export const Footer = () => (
           <div class="space-y-3 text-sm text-gray-400">
             <div class="flex gap-3"><i class="fas fa-envelope mt-0.5 text-accent w-4"></i><div><a href="mailto:admin@h2network.in" class="hover:text-white transition-colors">admin@h2network.in</a></div></div>
             <div class="flex gap-3"><i class="fas fa-phone mt-0.5 text-accent w-4"></i><div>+91 7982604147</div></div>
-            <div class="flex gap-3"><i class="fas fa-map-marker-alt mt-0.5 text-accent w-4"></i><div>Bengaluru, Karnataka<br/>India – 560001</div></div>
+            <div class="flex gap-3"><i class="fas fa-map-marker-alt mt-0.5 text-accent w-4"></i><div>13-15, Shram Shanti, D-1, Wadala Truck Terminal,<br/>Wadala East, Mumbai, India 400037</div></div>
           </div>
           <div class="mt-6 p-3 bg-gray-800 rounded-lg border border-gray-700">
             <p class="text-xs text-gray-400 mb-2">Subscribe for hydrogen industry updates</p>
@@ -177,7 +177,7 @@ export const Footer = () => (
           </div>
         </div>
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-          <p>© 2025 H2Procure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
+          <p>© 2026 H2Procure. All rights reserved. India's Hydrogen Sourcing Platform.</p>
           <div class="flex gap-4">
             <a href="#" class="hover:text-gray-300 transition-colors">Privacy Policy</a>
             <a href="#" class="hover:text-gray-300 transition-colors">Terms of Use</a>
