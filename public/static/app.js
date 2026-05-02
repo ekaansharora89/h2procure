@@ -475,6 +475,97 @@ async function loadAdminProducts() {
   }
 }
 
+// ============================================================
+// PRODUCT DETAIL PAGE — IMAGE GALLERY
+// ============================================================
+let _galIdx = 0;
+
+function galleryGoTo(idx, total) {
+  // hide current
+  const prev = document.getElementById(`gslide-${_galIdx}`);
+  const prevDot = document.getElementById(`gdot-${_galIdx}`);
+  const prevThumb = document.getElementById(`gthumb-${_galIdx}`);
+  if (prev) { prev.classList.remove('opacity-100'); prev.classList.add('opacity-0', 'pointer-events-none'); }
+  if (prevDot) { prevDot.classList.remove('bg-primary', 'w-4'); prevDot.classList.add('bg-gray-300'); }
+  if (prevThumb) { prevThumb.classList.remove('border-primary', 'shadow-sm'); prevThumb.classList.add('border-gray-200'); }
+
+  _galIdx = ((idx % total) + total) % total;
+
+  // show new
+  const cur = document.getElementById(`gslide-${_galIdx}`);
+  const curDot = document.getElementById(`gdot-${_galIdx}`);
+  const curThumb = document.getElementById(`gthumb-${_galIdx}`);
+  if (cur) { cur.classList.add('opacity-100'); cur.classList.remove('opacity-0', 'pointer-events-none'); }
+  if (curDot) { curDot.classList.add('bg-primary', 'w-4'); curDot.classList.remove('bg-gray-300'); }
+  if (curThumb) { curThumb.classList.add('border-primary', 'shadow-sm'); curThumb.classList.remove('border-gray-200'); }
+
+  const counter = document.getElementById('gallery-counter');
+  if (counter) counter.textContent = `${_galIdx + 1} / ${total}`;
+
+  // scroll thumbnail into view
+  if (curThumb) curThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function galleryNav(dir, total) {
+  galleryGoTo(_galIdx + dir, total);
+}
+
+// ============================================================
+// ADMIN — MULTI-IMAGE MANAGER
+// ============================================================
+let _adminImageUrls = [];   // working list for the open modal
+
+function renderImageList() {
+  const list = document.getElementById('image-list');
+  if (!list) return;
+
+  if (_adminImageUrls.length === 0) {
+    list.innerHTML = '<p class="text-xs text-gray-400 italic py-1">No images added yet — first image will be the cover.</p>';
+    return;
+  }
+
+  list.innerHTML = _adminImageUrls.map((url, i) => `
+    <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 group" data-idx="${i}">
+      <span class="w-5 h-5 flex-shrink-0 text-xs font-bold rounded-full flex items-center justify-center
+        ${i === 0 ? 'bg-primary text-white' : 'bg-gray-200 text-gray-600'}">${i + 1}</span>
+      <img src="${url}" alt="preview ${i+1}"
+        class="w-10 h-10 object-contain rounded border border-gray-200 bg-white flex-shrink-0"
+        onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><text y=%2228%22 font-size=%2224%22>🖼</text></svg>'">
+      <span class="flex-1 text-xs text-gray-600 truncate font-mono" title="${url}">${url}</span>
+      <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+        ${i > 0 ? `<button type="button" onclick="moveImage(${i},-1)" class="w-6 h-6 rounded hover:bg-gray-200 flex items-center justify-center" title="Move up"><i class="fas fa-arrow-up text-xs text-gray-500"></i></button>` : '<span class="w-6"></span>'}
+        ${i < _adminImageUrls.length - 1 ? `<button type="button" onclick="moveImage(${i},1)" class="w-6 h-6 rounded hover:bg-gray-200 flex items-center justify-center" title="Move down"><i class="fas fa-arrow-down text-xs text-gray-500"></i></button>` : '<span class="w-6"></span>'}
+        <button type="button" onclick="removeImage(${i})" class="w-6 h-6 rounded hover:bg-red-100 flex items-center justify-center" title="Remove">
+          <i class="fas fa-times text-xs text-red-500"></i>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addImageUrl() {
+  const input = document.getElementById('p-image-input');
+  if (!input) return;
+  const url = input.value.trim();
+  if (!url) { showToast('Please enter an image URL', 'error'); return; }
+  if (_adminImageUrls.includes(url)) { showToast('Image URL already added', 'error'); return; }
+  _adminImageUrls.push(url);
+  input.value = '';
+  renderImageList();
+}
+
+function removeImage(idx) {
+  _adminImageUrls.splice(idx, 1);
+  renderImageList();
+}
+
+function moveImage(idx, dir) {
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= _adminImageUrls.length) return;
+  [_adminImageUrls[idx], _adminImageUrls[newIdx]] = [_adminImageUrls[newIdx], _adminImageUrls[idx]];
+  renderImageList();
+}
+
 // Product Modal
 function openProductModal(productData) {
   document.getElementById('product-modal-title').textContent = productData ? 'Edit Product' : 'Add Product';
@@ -482,17 +573,28 @@ function openProductModal(productData) {
   document.getElementById('p-name').value = productData?.name || '';
   document.getElementById('p-short-desc').value = productData?.short_description || '';
   document.getElementById('p-description').value = productData?.description || '';
-  document.getElementById('p-image').value = (() => { try { return JSON.parse(productData?.image_urls || '[]')[0] || '' } catch { return '' } })();
   document.getElementById('p-pdf').value = productData?.pdf_url || '';
-  document.getElementById('p-specs').value = productData?.specifications ? 
-    (typeof productData.specifications === 'string' ? JSON.stringify(JSON.parse(productData.specifications), null, 2) : JSON.stringify(productData.specifications, null, 2)) : '';
+  document.getElementById('p-specs').value = productData?.specifications ?
+    (typeof productData.specifications === 'string'
+      ? JSON.stringify(JSON.parse(productData.specifications), null, 2)
+      : JSON.stringify(productData.specifications, null, 2)) : '';
   document.getElementById('p-status').value = productData?.status || 'active';
   document.getElementById('p-featured').checked = productData?.featured === 1 || productData?.featured === true;
+
+  // Load existing images into the manager
+  try {
+    _adminImageUrls = JSON.parse(productData?.image_urls || '[]');
+    if (!Array.isArray(_adminImageUrls)) _adminImageUrls = [];
+  } catch { _adminImageUrls = []; }
+  // Clear the add-input
+  const inp = document.getElementById('p-image-input');
+  if (inp) inp.value = '';
+  renderImageList();
 
   // Populate category dropdown
   const catSel = document.getElementById('p-category');
   catSel.innerHTML = '<option value="">Select Category</option>' +
-    adminCategories.filter(c => !c.parent_id).map(c => 
+    adminCategories.filter(c => !c.parent_id).map(c =>
       `<option value="${c.id}" ${productData?.category_id == c.id ? 'selected' : ''}>${c.name}</option>`
     ).join('');
 
@@ -516,6 +618,8 @@ function populateSubcategories(categoryId, selectedId) {
 function closeProductModal() {
   document.getElementById('product-modal').classList.add('hidden');
   document.getElementById('product-form').reset();
+  _adminImageUrls = [];
+  renderImageList();
 }
 
 async function editProduct(id) {
@@ -529,7 +633,15 @@ async function editProduct(id) {
 async function saveProduct(event) {
   event.preventDefault();
   const id = document.getElementById('product-id').value;
-  const imageUrl = document.getElementById('p-image').value;
+
+  // If user typed something in the add-input but forgot to click Add, auto-add it
+  const inp = document.getElementById('p-image-input');
+  if (inp && inp.value.trim() && !_adminImageUrls.includes(inp.value.trim())) {
+    _adminImageUrls.push(inp.value.trim());
+    inp.value = '';
+    renderImageList();
+  }
+
   let specs = null;
   try {
     const specStr = document.getElementById('p-specs').value;
@@ -546,7 +658,7 @@ async function saveProduct(event) {
     short_description: document.getElementById('p-short-desc').value,
     description: document.getElementById('p-description').value,
     specifications: specs,
-    image_urls: imageUrl ? [imageUrl] : [],
+    image_urls: _adminImageUrls,
     pdf_url: document.getElementById('p-pdf').value,
     status: document.getElementById('p-status').value,
     featured: document.getElementById('p-featured').checked,
@@ -816,6 +928,30 @@ document.addEventListener('DOMContentLoaded', function() {
       axios.get('/api/admin/verify', { headers: { 'X-Admin-Token': token } })
         .then(() => { window.location.href = '/admin'; })
         .catch(() => {}); // Token invalid, stay on login
+    }
+  }
+
+  // Product detail page: keyboard navigation for gallery
+  if (path.startsWith('/products/')) {
+    const wrap = document.getElementById('gallery-wrap');
+    if (wrap) {
+      // Count slides
+      let total = 0;
+      while (document.getElementById(`gslide-${total}`)) total++;
+      if (total > 1) {
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'ArrowLeft')  galleryNav(-1, total);
+          if (e.key === 'ArrowRight') galleryNav(1,  total);
+        });
+
+        // Touch / swipe support
+        let touchStartX = 0;
+        wrap.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+        wrap.addEventListener('touchend',   e => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 40) galleryNav(dx < 0 ? 1 : -1, total);
+        });
+      }
     }
   }
 });
