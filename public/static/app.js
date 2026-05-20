@@ -247,7 +247,7 @@ function switchAdminSection(section) {
   if (navEl) navEl.classList.add('bg-primary-50', 'text-primary', 'font-semibold');
 
   // Hide all sections
-  ['dashboard', 'inquiries', 'products', 'categories', 'services'].forEach(s => {
+  ['dashboard', 'inquiries', 'products', 'categories', 'services', 'suppliers'].forEach(s => {
     const el = document.getElementById(`section-${s}`);
     if (el) el.classList.add('hidden');
   });
@@ -265,7 +265,8 @@ function switchAdminSection(section) {
   else if (section === 'inquiries') loadInquiries();
   else if (section === 'products') loadAdminProducts();
   else if (section === 'categories') loadAdminCategories();
-  else if (section === 'services') loadAdminServices();
+  else if (section === 'services')    loadAdminServices();
+  else if (section === 'suppliers')   loadSupplierSignups();
 }
 
 function toggleSidebar() {
@@ -278,13 +279,22 @@ async function loadDashboard() {
     const res = await adminAPI('GET', '/stats');
     const { stats, recent_inquiries } = res.data;
 
+    // Also fetch supplier count for dashboard card
+    let supplierNew = 0;
+    try {
+      const ssRes = await adminAPI('GET', '/supplier-signups');
+      supplierNew = ssRes.data.new_count || 0;
+      const sBadge = document.getElementById('supplier-badge');
+      if (sBadge && supplierNew > 0) { sBadge.textContent = supplierNew; sBadge.classList.remove('hidden'); }
+    } catch {}
+
     const statsGrid = document.getElementById('stats-grid');
     if (statsGrid) {
       statsGrid.innerHTML = [
-        { icon: 'fa-boxes-stacked', label: 'Total Products', value: stats.products, color: 'bg-primary' },
-        { icon: 'fa-inbox', label: 'Total Inquiries', value: stats.inquiries, color: 'bg-accent' },
-        { icon: 'fa-bell', label: 'New Inquiries', value: stats.new_inquiries, color: 'bg-green-600' },
-        { icon: 'fa-cogs', label: 'Services', value: stats.services, color: 'bg-purple-600' },
+        { icon: 'fa-boxes-stacked', label: 'Total Products',     value: stats.products,     color: 'bg-primary' },
+        { icon: 'fa-inbox',        label: 'Total Inquiries',     value: stats.inquiries,    color: 'bg-accent' },
+        { icon: 'fa-bell',         label: 'New Inquiries',       value: stats.new_inquiries,color: 'bg-green-600' },
+        { icon: 'fa-store',        label: 'Supplier Applicants', value: supplierNew,        color: 'bg-orange-500' },
       ].map(s => `
         <div class="bg-white rounded-xl border border-gray-200 p-5">
           <div class="flex items-center justify-between mb-3">
@@ -907,6 +917,159 @@ function formatDate(dateStr) {
   const d = new Date(dateStr);
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + 
     ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ============================================================
+// SUPPLIER SIGNUP FORM (homepage)
+// ============================================================
+async function submitSupplierSignup(event) {
+  event.preventDefault();
+  const form = document.getElementById('supplier-signup-form');
+  const btn  = document.getElementById('ss-submit-btn');
+  if (!form || !btn) return;
+
+  // Collect checked categories
+  const cats = [...form.querySelectorAll('input[name="product_categories"]:checked')]
+    .map(el => el.value);
+
+  const data = {
+    company_name:        form.querySelector('#ss-company').value.trim(),
+    email:               form.querySelector('#ss-email').value.trim(),
+    rep_name:            form.querySelector('#ss-rep').value.trim(),
+    phone:               form.querySelector('#ss-phone').value.trim(),
+    website:             form.querySelector('#ss-website').value.trim(),
+    product_description: form.querySelector('#ss-products').value.trim(),
+    product_categories:  cats,
+    annual_turnover:     form.querySelector('#ss-turnover').value,
+    gst_number:          form.querySelector('#ss-gst').value.trim(),
+    city:                form.querySelector('#ss-city').value.trim(),
+    state:               form.querySelector('#ss-state').value,
+    message:             form.querySelector('#ss-message').value.trim(),
+  };
+
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…';
+  btn.disabled = true;
+
+  try {
+    await axios.post('/api/supplier-signup', data);
+    form.classList.add('hidden');
+    document.getElementById('supplier-signup-success').classList.remove('hidden');
+  } catch (err) {
+    const msg = err.response?.data?.error || 'Submission failed. Please try again.';
+    showToast(msg, 'error');
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }
+}
+
+// ============================================================
+// ADMIN — SUPPLIER SIGNUPS
+// ============================================================
+async function loadSupplierSignups() {
+  const status = document.getElementById('supplier-filter-status')?.value || '';
+  const list   = document.getElementById('suppliers-list');
+  if (!list) return;
+
+  list.innerHTML = '<div class="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400 text-sm"><i class="fas fa-spinner fa-spin mr-2"></i>Loading…</div>';
+
+  try {
+    const res = await adminAPI('GET', `/supplier-signups?status=${status}`);
+    const { signups, total, new_count } = res.data;
+
+    // Update badge
+    const sBadge = document.getElementById('supplier-badge');
+    if (sBadge) {
+      if (new_count > 0) { sBadge.textContent = new_count; sBadge.classList.remove('hidden'); }
+      else sBadge.classList.add('hidden');
+    }
+
+    if (!signups || signups.length === 0) {
+      list.innerHTML = '<div class="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-400">No supplier applications found</div>';
+      return;
+    }
+
+    const statusColors = {
+      new:      'bg-blue-100 text-blue-700',
+      reviewed: 'bg-yellow-100 text-yellow-700',
+      approved: 'bg-green-100 text-green-700',
+      rejected: 'bg-red-100 text-red-700',
+    };
+
+    list.innerHTML = signups.map(s => {
+      const cats = (() => { try { return JSON.parse(s.product_categories || '[]'); } catch { return []; } })();
+      return `
+        <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+            <!-- Left: icon -->
+            <div class="w-11 h-11 bg-primary-50 rounded-xl flex items-center justify-center flex-shrink-0">
+              <i class="fas fa-store text-primary"></i>
+            </div>
+            <!-- Middle: details -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="font-semibold text-gray-900">${s.company_name}</h3>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${statusColors[s.status] || 'bg-gray-100 text-gray-600'}">${s.status}</span>
+                ${s.status === 'new' ? '<span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse" title="New"></span>' : ''}
+              </div>
+              <p class="text-sm text-gray-500 mb-2">
+                <i class="fas fa-user mr-1.5 text-gray-300"></i>${s.rep_name}
+                &nbsp;·&nbsp;
+                <a href="mailto:${s.email}" class="text-primary hover:underline">${s.email}</a>
+                ${s.phone ? `&nbsp;·&nbsp;<a href="tel:${s.phone}" class="hover:text-primary">${s.phone}</a>` : ''}
+              </p>
+              ${s.city || s.state ? `<p class="text-xs text-gray-400 mb-2"><i class="fas fa-map-marker-alt mr-1.5"></i>${[s.city, s.state].filter(Boolean).join(', ')}</p>` : ''}
+              ${cats.length > 0 ? `<div class="flex flex-wrap gap-1.5 mb-3">${cats.map(c => `<span class="text-[11px] bg-primary-50 text-primary px-2 py-0.5 rounded-full">${c}</span>`).join('')}</div>` : ''}
+              <div class="bg-gray-50 rounded-lg p-3 mb-3">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Products to List</p>
+                <p class="text-sm text-gray-700 leading-relaxed">${s.product_description}</p>
+              </div>
+              ${s.website ? `<a href="${s.website}" target="_blank" rel="noopener" class="text-xs text-primary hover:underline inline-flex items-center gap-1"><i class="fas fa-external-link-alt"></i>${s.website}</a>` : ''}
+              ${s.annual_turnover ? `<span class="text-xs text-gray-400 ml-3"><i class="fas fa-chart-bar mr-1"></i>${s.annual_turnover}</span>` : ''}
+              <p class="text-xs text-gray-400 mt-2"><i class="fas fa-clock mr-1"></i>Applied ${formatDate(s.created_at)}</p>
+            </div>
+            <!-- Right: actions -->
+            <div class="flex sm:flex-col gap-2 flex-shrink-0">
+              <select onchange="updateSupplierStatus(${s.id}, this.value)"
+                class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary bg-white">
+                <option value="new"      ${s.status==='new'      ? 'selected':''}>New</option>
+                <option value="reviewed" ${s.status==='reviewed' ? 'selected':''}>Reviewed</option>
+                <option value="approved" ${s.status==='approved' ? 'selected':''}>Approved</option>
+                <option value="rejected" ${s.status==='rejected' ? 'selected':''}>Rejected</option>
+              </select>
+              <button onclick="deleteSupplierSignup(${s.id})"
+                class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
+                <i class="fas fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    list.innerHTML = `<div class="bg-white rounded-xl border border-red-200 p-8 text-center text-red-500 text-sm">Failed to load applications: ${e.message || e}</div>`;
+  }
+}
+
+async function updateSupplierStatus(id, status) {
+  try {
+    await adminAPI('PUT', `/supplier-signups/${id}/status`, { status });
+    showToast(`Status updated to "${status}"`, 'success');
+    loadSupplierSignups();
+  } catch {
+    showToast('Failed to update status', 'error');
+  }
+}
+
+async function deleteSupplierSignup(id) {
+  if (!confirm('Delete this supplier application?')) return;
+  try {
+    await adminAPI('DELETE', `/supplier-signups/${id}`);
+    showToast('Application deleted', 'info');
+    loadSupplierSignups();
+  } catch {
+    showToast('Failed to delete', 'error');
+  }
 }
 
 // ============================================================

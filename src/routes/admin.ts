@@ -401,4 +401,50 @@ admin.delete('/services/:id', requireAuth, async (c) => {
   }
 })
 
+// ─── Supplier Signups ────────────────────────────────────────────────────────
+
+// GET /api/admin/supplier-signups
+admin.get('/supplier-signups', requireAuth, async (c) => {
+  try {
+    const status = c.req.query('status') || ''
+    const query = status
+      ? 'SELECT * FROM supplier_signups WHERE status = ? ORDER BY created_at DESC LIMIT 200'
+      : 'SELECT * FROM supplier_signups ORDER BY created_at DESC LIMIT 200'
+    const result = await c.env.DB.prepare(query)
+      .bind(...(status ? [status] : [])).all()
+    const total = await c.env.DB.prepare('SELECT COUNT(*) as total FROM supplier_signups').first<{ total: number }>()
+    const newCount = await c.env.DB.prepare('SELECT COUNT(*) as total FROM supplier_signups WHERE status = "new"').first<{ total: number }>()
+    return c.json({
+      signups: result.results,
+      total: total?.total || 0,
+      new_count: newCount?.total || 0,
+    })
+  } catch (e) {
+    return c.json({ error: 'Failed to fetch supplier signups', details: String(e) }, 500)
+  }
+})
+
+// PUT /api/admin/supplier-signups/:id/status
+admin.put('/supplier-signups/:id/status', requireAuth, async (c) => {
+  try {
+    const id = c.req.param('id')
+    const { status } = await c.req.json()
+    await c.env.DB.prepare('UPDATE supplier_signups SET status = ? WHERE id = ?').bind(status, id).run()
+    return c.json({ success: true })
+  } catch (e) {
+    return c.json({ error: 'Failed to update status', details: String(e) }, 500)
+  }
+})
+
+// DELETE /api/admin/supplier-signups/:id
+admin.delete('/supplier-signups/:id', requireAuth, async (c) => {
+  try {
+    const id = c.req.param('id')
+    await c.env.DB.prepare('DELETE FROM supplier_signups WHERE id = ?').bind(id).run()
+    return c.json({ success: true })
+  } catch (e) {
+    return c.json({ error: 'Failed to delete', details: String(e) }, 500)
+  }
+})
+
 export default admin

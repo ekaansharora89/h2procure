@@ -8,6 +8,7 @@ import categoriesRoute from './routes/categories'
 import inquiriesRoute from './routes/inquiries'
 import servicesRoute from './routes/services'
 import adminRoute from './routes/admin'
+import supplierSignupRoute from './routes/supplier_signup'
 import { Bindings } from './types'
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -30,6 +31,7 @@ app.route('/api/categories', categoriesRoute)
 app.route('/api/inquiries', inquiriesRoute)
 app.route('/api/services', servicesRoute)
 app.route('/api/admin', adminRoute)
+app.route('/api/supplier-signup', supplierSignupRoute)
 
 // ========================
 // FRONTEND PAGES
@@ -260,6 +262,262 @@ app.get('/', async (c) => {
                   <div class="text-sm text-gray-500 mt-1">{stat.label}</div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SUPPLIER SIGN-UP ─────────────────────────────────────── */}
+      <section id="supplier-signup-section" class="py-20 bg-gradient-to-br from-slate-900 via-primary-900 to-slate-900 relative overflow-hidden">
+        {/* subtle grid pattern */}
+        <div class="absolute inset-0 opacity-5" style={{backgroundImage:"url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.6'%3E%3Crect x='0' y='0' width='1' height='40'/%3E%3Crect x='0' y='0' width='40' height='1'/%3E%3C/g%3E%3C/svg%3E\")"}}></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 relative">
+          {/* Section header */}
+          <div class="text-center mb-12">
+            <span class="inline-flex items-center gap-2 bg-accent/20 border border-accent/30 text-accent text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
+              <i class="fas fa-store"></i> Become a Supplier
+            </span>
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-white mt-2 mb-4">
+              List Your Products on H2Procure
+            </h2>
+            <p class="text-slate-300 text-lg max-w-2xl mx-auto">
+              Join India's dedicated hydrogen sourcing platform. Reach EPCs, OEMs, and research institutions actively looking for hydrogen components.
+            </p>
+          </div>
+
+          <div class="grid lg:grid-cols-5 gap-10 items-start">
+            {/* Left: Benefits column */}
+            <div class="lg:col-span-2 space-y-6">
+              {/* Why list card */}
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm">
+                <h3 class="text-white font-semibold text-lg mb-5 flex items-center gap-2">
+                  <i class="fas fa-star text-accent"></i> Why list on H2Procure?
+                </h3>
+                <ul class="space-y-4">
+                  {[
+                    { icon: 'fa-bullseye',      title: 'Targeted Audience',     desc: 'Reach qualified buyers actively sourcing hydrogen equipment' },
+                    { icon: 'fa-file-alt',       title: 'Technical Showcase',    desc: 'Host datasheets, specs, and certifications in one place' },
+                    { icon: 'fa-tag',            title: '₹0 Listing Fee',        desc: 'Free for early partners during our launch phase' },
+                    { icon: 'fa-envelope-open',  title: 'Direct Inquiry Routing',desc: 'Buyer inquiries arrive straight in your inbox' },
+                    { icon: 'fa-shield-alt',     title: 'Verified Badge',        desc: 'Admin-reviewed listings build buyer trust' },
+                  ].map(b => (
+                    <li class="flex gap-3 items-start">
+                      <div class="w-8 h-8 bg-accent/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class={`fas ${b.icon} text-accent text-xs`}></i>
+                      </div>
+                      <div>
+                        <p class="text-white text-sm font-semibold">{b.title}</p>
+                        <p class="text-slate-400 text-xs leading-relaxed">{b.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Stat pills */}
+              <div class="grid grid-cols-2 gap-3">
+                {[
+                  { num: '100+', label: 'Products Listed' },
+                  { num: '8',    label: 'Categories' },
+                  { num: '24h',  label: 'Review SLA' },
+                  { num: '₹0',   label: 'Listing Fee' },
+                ].map(s => (
+                  <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-display font-bold text-white">{s.num}</div>
+                    <div class="text-xs text-slate-400 mt-0.5">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: Form */}
+            <div class="lg:col-span-3">
+              <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                {/* Form header */}
+                <div class="bg-primary px-6 py-5">
+                  <h3 class="text-white font-display font-bold text-xl">Supplier Registration</h3>
+                  <p class="text-blue-100 text-sm mt-1">Fill in your details and our team will review &amp; onboard you within 2 business days</p>
+                </div>
+
+                <form id="supplier-signup-form" onsubmit="submitSupplierSignup(event)" class="p-6 space-y-5">
+                  {/* Row 1: Company + Rep Name */}
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ss-company" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        Company Name <span class="text-red-500">*</span>
+                      </label>
+                      <div class="relative">
+                        <i class="fas fa-building absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="ss-company" name="company_name" required placeholder="Acme Hydrogen Pvt. Ltd."
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="ss-rep" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        Representative Name <span class="text-red-500">*</span>
+                      </label>
+                      <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="ss-rep" name="rep_name" required placeholder="Raj Sharma"
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Email + Phone */}
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ss-email" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        Business Email <span class="text-red-500">*</span>
+                      </label>
+                      <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="email" id="ss-email" name="email" required placeholder="you@company.com"
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="ss-phone" class="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number</label>
+                      <div class="relative">
+                        <i class="fas fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="tel" id="ss-phone" name="phone" placeholder="+91 98765 43210"
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 3: Website + City/State */}
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ss-website" class="block text-sm font-semibold text-gray-700 mb-1.5">Company Website</label>
+                      <div class="relative">
+                        <i class="fas fa-globe absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="url" id="ss-website" name="website" placeholder="https://yourcompany.com"
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="ss-gst" class="block text-sm font-semibold text-gray-700 mb-1.5">GST Number</label>
+                      <div class="relative">
+                        <i class="fas fa-id-badge absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="ss-gst" name="gst_number" placeholder="22AAAAA0000A1Z5"
+                          class="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent uppercase" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 4: City + State */}
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ss-city" class="block text-sm font-semibold text-gray-700 mb-1.5">City</label>
+                      <input type="text" id="ss-city" name="city" placeholder="Mumbai"
+                        class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                    </div>
+                    <div>
+                      <label for="ss-state" class="block text-sm font-semibold text-gray-700 mb-1.5">State</label>
+                      <select id="ss-state" name="state"
+                        class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                        <option value="">Select state</option>
+                        {['Andhra Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'].map(st => (
+                          <option value={st}>{st}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Product categories checkboxes */}
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                      Product Categories <span class="text-xs font-normal text-gray-400">(select all that apply)</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {[
+                        'Electrolyzers & Fuel Cells',
+                        'Storage Systems',
+                        'Sensors & Instrumentation',
+                        'Valves & Fittings',
+                        'Balance of Plant',
+                        'Membranes & Materials',
+                        'Refuelling Infrastructure',
+                        'Hydrogen Gas',
+                        'Other',
+                      ].map(cat => (
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                          <input type="checkbox" name="product_categories" value={cat}
+                            class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary flex-shrink-0" />
+                          <span class="text-xs text-gray-600 group-hover:text-primary transition-colors leading-tight">{cat}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Annual turnover */}
+                  <div>
+                    <label for="ss-turnover" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Annual Turnover (approximate)
+                    </label>
+                    <select id="ss-turnover" name="annual_turnover"
+                      class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                      <option value="">Prefer not to say</option>
+                      <option value="Under ₹1 Cr">Under ₹1 Crore</option>
+                      <option value="₹1–5 Cr">₹1 – 5 Crore</option>
+                      <option value="₹5–25 Cr">₹5 – 25 Crore</option>
+                      <option value="₹25–100 Cr">₹25 – 100 Crore</option>
+                      <option value="Above ₹100 Cr">Above ₹100 Crore</option>
+                    </select>
+                  </div>
+
+                  {/* Product description */}
+                  <div>
+                    <label for="ss-products" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Products / Services to List <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="ss-products" name="product_description" required rows={4}
+                      placeholder="Describe the hydrogen products or services you manufacture, distribute, or import. Include model names, specs, certifications, or any other relevant details…"
+                      class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                    <p class="text-xs text-gray-400 mt-1">Minimum 20 characters</p>
+                  </div>
+
+                  {/* Additional message */}
+                  <div>
+                    <label for="ss-message" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Additional Notes <span class="text-xs font-normal text-gray-400">(optional)</span>
+                    </label>
+                    <textarea id="ss-message" name="message" rows={2}
+                      placeholder="Certifications, export markets, partnerships, or anything else you'd like us to know…"
+                      class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                  </div>
+
+                  {/* Terms note */}
+                  <p class="text-xs text-gray-400 leading-relaxed">
+                    <i class="fas fa-lock mr-1 text-gray-300"></i>
+                    Your information is kept confidential and used only to review your listing application. By submitting you agree to our
+                    <a href="/about" class="text-primary hover:underline ml-1">platform terms</a>.
+                  </p>
+
+                  {/* Submit button */}
+                  <button type="submit" id="ss-submit-btn"
+                    class="w-full btn-primary py-3.5 rounded-xl font-semibold text-base flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Supplier Application
+                  </button>
+                </form>
+
+                {/* Success state */}
+                <div id="supplier-signup-success" class="hidden p-10 text-center">
+                  <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-green-500 text-3xl"></i>
+                  </div>
+                  <h4 class="font-display font-bold text-xl text-gray-900 mb-2">Application Received!</h4>
+                  <p class="text-gray-500 text-sm leading-relaxed max-w-sm mx-auto">
+                    Thank you for your interest in listing on H2Procure. Our team will review your application and reach out within <strong>2 business days</strong>.
+                  </p>
+                  <a href="mailto:admin@h2network.in" class="mt-6 inline-flex items-center gap-2 text-primary text-sm font-medium hover:underline">
+                    <i class="fas fa-envelope"></i> admin@h2network.in
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -527,28 +785,73 @@ app.get('/products/:slug', async (c) => {
           {/* Left: Image Gallery */}
           <div class="lg:col-span-3">
             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
-              {/* Main Image */}
-              <div class="aspect-[16/10] bg-gradient-to-br from-primary-50 to-blue-50 flex items-center justify-center relative overflow-hidden">
-                {images[0] ? (
-                  <img id="main-product-img" src={images[0]} alt={(product as any).name}
-                    class="max-w-full max-h-full object-contain p-8"
-                    onerror="this.style.display='none'; document.getElementById('no-img').style.display='flex'" />
-                ) : null}
-                <div id="no-img" class={`absolute inset-0 flex flex-col items-center justify-center ${images[0] ? 'hidden' : 'flex'}`}>
+              {/* Main Image with prev/next arrows */}
+              <div class="aspect-[16/10] bg-gradient-to-br from-primary-50 to-blue-50 flex items-center justify-center relative overflow-hidden" id="gallery-wrap">
+                {images.length > 0 ? images.map((img: string, i: number) => (
+                  <img
+                    id={`gslide-${i}`}
+                    src={img}
+                    alt={`${(product as any).name} — image ${i+1}`}
+                    class={`absolute inset-0 w-full h-full object-contain p-6 transition-opacity duration-300 ${i === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    onerror="this.style.display='none'"
+                  />
+                )) : null}
+                <div id="no-img" class={`absolute inset-0 flex flex-col items-center justify-center ${images.length > 0 ? 'hidden' : 'flex'}`}>
                   <i class="fas fa-atom text-8xl text-primary-200 mb-4"></i>
                   <span class="text-primary-300 text-sm font-medium">Product Image Coming Soon</span>
                 </div>
+
+                {/* Prev / Next arrows — only when >1 image */}
+                {images.length > 1 ? (
+                  <>
+                    <button
+                      onclick={`galleryNav(-1,${images.length})`}
+                      class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white border border-gray-200 rounded-full shadow flex items-center justify-center text-gray-700 hover:text-primary transition-all z-10"
+                      aria-label="Previous image">
+                      <i class="fas fa-chevron-left text-sm"></i>
+                    </button>
+                    <button
+                      onclick={`galleryNav(1,${images.length})`}
+                      class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white border border-gray-200 rounded-full shadow flex items-center justify-center text-gray-700 hover:text-primary transition-all z-10"
+                      aria-label="Next image">
+                      <i class="fas fa-chevron-right text-sm"></i>
+                    </button>
+                    {/* Dot indicators */}
+                    <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+                      {images.map((_: string, i: number) => (
+                        <button
+                          id={`gdot-${i}`}
+                          onclick={`galleryGoTo(${i},${images.length})`}
+                          class={`w-2 h-2 rounded-full transition-all ${i === 0 ? 'bg-primary w-4' : 'bg-gray-300 hover:bg-gray-400'}`}
+                          aria-label={`Go to image ${i+1}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                ) : null}
+
                 {(product as any).featured ? (
-                  <span class="absolute top-4 right-4 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">Featured</span>
+                  <span class="absolute top-4 right-4 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full z-10">Featured</span>
+                ) : null}
+
+                {/* Image counter badge */}
+                {images.length > 1 ? (
+                  <span id="gallery-counter" class="absolute top-4 left-4 bg-black/40 text-white text-xs px-2 py-1 rounded-full z-10">
+                    1 / {images.length}
+                  </span>
                 ) : null}
               </div>
-              {/* Thumbnail row */}
+
+              {/* Thumbnail strip */}
               {images.length > 1 && (
                 <div class="flex gap-2 p-3 border-t border-gray-100 overflow-x-auto">
                   {images.map((img: string, i: number) => (
-                    <button onclick={`document.getElementById('main-product-img').src='${img}'`}
-                      class="w-16 h-16 flex-shrink-0 border-2 border-gray-200 hover:border-primary rounded-lg overflow-hidden transition-colors">
-                      <img src={img} alt={`View ${i + 1}`} class="w-full h-full object-contain p-1" />
+                    <button
+                      id={`gthumb-${i}`}
+                      onclick={`galleryGoTo(${i},${images.length})`}
+                      class={`w-16 h-16 flex-shrink-0 border-2 rounded-lg overflow-hidden transition-all ${i === 0 ? 'border-primary shadow-sm' : 'border-gray-200 hover:border-primary/50'}`}>
+                      <img src={img} alt={`Thumbnail ${i+1}`} class="w-full h-full object-contain p-1"
+                        onerror="this.parentElement.style.display='none'" />
                     </button>
                   ))}
                 </div>
@@ -1277,11 +1580,12 @@ app.get('/admin', (c) => {
           <nav class="p-3 space-y-1">
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 py-2">Main</p>
             {[
-              { id: 'dashboard', icon: 'fa-th-large', label: 'Dashboard' },
-              { id: 'inquiries', icon: 'fa-inbox', label: 'Inquiries', badge: true },
-              { id: 'products', icon: 'fa-boxes-stacked', label: 'Products' },
-              { id: 'categories', icon: 'fa-folder-tree', label: 'Categories' },
-              { id: 'services', icon: 'fa-cogs', label: 'Services' },
+              { id: 'dashboard',  icon: 'fa-th-large',      label: 'Dashboard' },
+              { id: 'inquiries',  icon: 'fa-inbox',          label: 'Inquiries', badge: true },
+              { id: 'suppliers',  icon: 'fa-store',          label: 'Suppliers', badge: false, badgeId: 'supplier-badge' },
+              { id: 'products',   icon: 'fa-boxes-stacked',  label: 'Products' },
+              { id: 'categories', icon: 'fa-folder-tree',    label: 'Categories' },
+              { id: 'services',   icon: 'fa-cogs',           label: 'Services' },
             ].map(item => (
               <button onclick={`switchAdminSection('${item.id}')`}
                 id={`nav-${item.id}`}
@@ -1289,6 +1593,7 @@ app.get('/admin', (c) => {
                 <i class={`fas ${item.icon} w-4 text-center`}></i>
                 {item.label}
                 {item.badge && <span id="nav-badge" class="hidden ml-auto bg-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center"></span>}
+                {item.badgeId && <span id={item.badgeId} class="hidden ml-auto bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center"></span>}
               </button>
             ))}
           </nav>
@@ -1384,6 +1689,26 @@ app.get('/admin', (c) => {
             </div>
             <div id="services-admin-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
           </section>
+
+          {/* Supplier Signups Section */}
+          <section id="section-suppliers" class="hidden">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h1 class="font-display text-2xl font-bold text-gray-900">Supplier Applications</h1>
+                <p class="text-sm text-gray-500 mt-0.5">Companies that have applied to list their products on H2Procure</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="supplier-filter-status" onchange="loadSupplierSignups()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="">All Status</option>
+                  <option value="new">New</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div id="suppliers-list" class="space-y-3"></div>
+          </section>
         </main>
       </div>
 
@@ -1428,12 +1753,37 @@ app.get('/admin', (c) => {
                     class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                  <input type="text" id="p-image" placeholder="https://..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
-                </div>
-                <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">PDF/Datasheet URL</label>
-                  <input type="text" id="p-pdf" placeholder="https://..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                  <input type="text" id="p-pdf" placeholder="/pdfs/brochure.pdf or https://..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                </div>
+                {/* ── Multi-Image Manager ── */}
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Product Images
+                    <span class="ml-1.5 text-xs font-normal text-gray-400">(add multiple — first image is the cover)</span>
+                  </label>
+
+                  {/* Existing image chips */}
+                  <div id="image-list" class="flex flex-col gap-2 mb-3"></div>
+
+                  {/* Add-image row */}
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      id="p-image-input"
+                      placeholder="/images/product-photo.jpg or https://..."
+                      class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault();addImageUrl();}"
+                    />
+                    <button type="button" onclick="addImageUrl()"
+                      class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 flex-shrink-0">
+                      <i class="fas fa-plus text-xs"></i> Add
+                    </button>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1.5">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Drag rows to reorder · First row = cover image shown in listings
+                  </p>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
