@@ -3,14 +3,9 @@
   "name": "hyprocure",
   "compatibility_date": "2026-04-13",
   "pages_build_output_dir": "./dist",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "hyprocure-production",
-      "database_id": "placeholder-will-be-replaced"
-    }
-  ]
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ENVIRONMENT": "development",
+    "CORS_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+  }
 }

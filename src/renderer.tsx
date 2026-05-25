@@ -1,6 +1,7 @@
 import { jsxRenderer, useRequestContext } from 'hono/jsx-renderer'
 
-export const renderer = jsxRenderer(({ children, title, description }) => {
+export const renderer = jsxRenderer((props: { children?: unknown; title?: string; description?: string }) => {
+  const { children, title, description } = props
   return (
     <html lang="en">
       <head>

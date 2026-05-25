@@ -1,5 +1,15 @@
 // HyProcure Frontend Application JavaScript
 
+function escapeHtml(text) {
+  if (text == null) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ============================================================
 // GLOBAL UTILITIES
 // ============================================================
@@ -15,7 +25,7 @@ function showToast(message, type = 'success') {
   const colors = { success: 'bg-green-600', error: 'bg-red-600', info: 'bg-primary' };
   toast.className = `toast px-4 py-3 rounded-xl text-white text-sm font-medium shadow-lg flex items-center gap-3 max-w-sm ${colors[type] || 'bg-gray-800'}`;
   const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
-  toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+  toast.innerHTML = `<i class="fas ${icon}"></i><span>${escapeHtml(message)}</span>`;
   container.appendChild(toast);
   setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
 }
@@ -44,7 +54,7 @@ async function submitInquiry(event) {
   btn.disabled = true;
 
   try {
-    const res = await axios.post('/api/inquiries', data);
+    const res = await axios.post('/api/v1/inquiries', data);
     form.classList.add('hidden');
     document.getElementById('inquiry-success').classList.remove('hidden');
     showToast('Inquiry submitted successfully!', 'success');
@@ -72,7 +82,7 @@ async function submitContactForm(event) {
   btn.disabled = true;
 
   try {
-    await axios.post('/api/inquiries', data);
+    await axios.post('/api/v1/inquiries', data);
     form.classList.add('hidden');
     document.getElementById('contact-success').classList.remove('hidden');
     showToast('Message sent!', 'success');
@@ -109,7 +119,7 @@ async function submitServiceInquiry(event) {
   btn.disabled = true;
 
   try {
-    await axios.post('/api/inquiries', data);
+    await axios.post('/api/v1/inquiries', data);
     closeServiceInquiry();
     showToast('Service inquiry submitted!', 'success');
     form.reset();
@@ -137,30 +147,13 @@ function togglePasswordVisibility() {
 }
 
 // ============================================================
-// ADMIN AUTHENTICATION
+// ADMIN AUTHENTICATION (Supabase session cookies)
 // ============================================================
-const ADMIN_TOKEN_KEY = 'hyprocure_admin_token';
-
-function getAdminToken() {
-  return localStorage.getItem(ADMIN_TOKEN_KEY) || 
-    document.cookie.match(/admin_token=([^;]+)/)?.[1] || '';
-}
-
-function setAdminToken(token) {
-  localStorage.setItem(ADMIN_TOKEN_KEY, token);
-  document.cookie = `admin_token=${token}; path=/; max-age=86400; SameSite=Strict`;
-}
-
-function clearAdminToken() {
-  localStorage.removeItem(ADMIN_TOKEN_KEY);
-  document.cookie = 'admin_token=; path=/; max-age=0';
-}
-
 async function adminLogin(event) {
   event.preventDefault();
   const btn = document.getElementById('login-btn');
   const errEl = document.getElementById('login-error');
-  const username = document.getElementById('login-username').value;
+  const email = document.getElementById('login-username').value.trim();
   const password = document.getElementById('login-password').value;
 
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
@@ -168,8 +161,7 @@ async function adminLogin(event) {
   errEl.classList.add('hidden');
 
   try {
-    const res = await axios.post('/api/admin/login', { username, password });
-    setAdminToken(res.data.token);
+    await axios.post('/api/v1/admin/login', { email, password }, { withCredentials: true });
     window.location.href = '/admin';
   } catch (err) {
     errEl.textContent = err.response?.data?.error || 'Invalid credentials';
@@ -180,11 +172,9 @@ async function adminLogin(event) {
 }
 
 async function adminLogout() {
-  const token = getAdminToken();
-  if (token) {
-    try { await axios.post('/api/admin/logout', {}, { headers: { 'X-Admin-Token': token } }); } catch {}
-  }
-  clearAdminToken();
+  try {
+    await axios.post('/api/v1/admin/logout', {}, { withCredentials: true });
+  } catch {}
   window.location.href = '/admin/login';
 }
 
@@ -195,26 +185,19 @@ let currentSection = 'dashboard';
 let adminCategories = [];
 
 function adminAPI(method, path, data) {
-  const token = getAdminToken();
   return axios({
     method,
-    url: `/api/admin${path}`,
+    url: `/api/v1/admin${path}`,
     data,
-    headers: { 'X-Admin-Token': token, 'Content-Type': 'application/json' }
+    withCredentials: true,
+    headers: { 'Content-Type': 'application/json' }
   });
 }
 
 async function initAdmin() {
-  const token = getAdminToken();
-  if (!token) {
-    window.location.href = '/admin/login';
-    return;
-  }
-
   try {
     await adminAPI('GET', '/verify');
   } catch {
-    clearAdminToken();
     window.location.href = '/admin/login';
     return;
   }
@@ -355,22 +338,22 @@ async function loadInquiries() {
           <div class="flex items-start justify-between gap-4 mb-3">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-semibold text-gray-900">${inq.name}</span>
-                ${inq.company ? `<span class="text-gray-500 text-sm">· ${inq.company}</span>` : ''}
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full ${inq.status === 'new' ? 'bg-accent/10 text-accent' : inq.status === 'replied' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}">${inq.status}</span>
-                <span class="text-xs text-gray-400">${formatDate(inq.created_at)}</span>
+                <span class="font-semibold text-gray-900">${escapeHtml(inq.name)}</span>
+                ${inq.company ? `<span class="text-gray-500 text-sm">· ${escapeHtml(inq.company)}</span>` : ''}
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full ${inq.status === 'new' ? 'bg-accent/10 text-accent' : inq.status === 'replied' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}">${escapeHtml(inq.status)}</span>
+                <span class="text-xs text-gray-400">${escapeHtml(formatDate(inq.created_at))}</span>
               </div>
               <div class="flex items-center gap-3 mt-1">
-                <a href="mailto:${inq.email}" class="text-sm text-primary hover:underline flex items-center gap-1">
-                  <i class="fas fa-envelope text-xs"></i>${inq.email}
+                <a href="mailto:${escapeHtml(inq.email)}" class="text-sm text-primary hover:underline flex items-center gap-1">
+                  <i class="fas fa-envelope text-xs"></i>${escapeHtml(inq.email)}
                 </a>
-                ${inq.phone ? `<span class="text-sm text-gray-600 flex items-center gap-1"><i class="fas fa-phone text-xs"></i>${inq.phone}</span>` : ''}
+                ${inq.phone ? `<span class="text-sm text-gray-600 flex items-center gap-1"><i class="fas fa-phone text-xs"></i>${escapeHtml(inq.phone)}</span>` : ''}
               </div>
             </div>
           </div>
-          ${inq.product_name ? `<div class="mb-2"><span class="text-xs bg-primary-50 text-primary px-2 py-0.5 rounded-full font-medium">Product: ${inq.product_name}</span></div>` : ''}
-          ${inq.service_name ? `<div class="mb-2"><span class="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Service: ${inq.service_name}</span></div>` : ''}
-          <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-700 leading-relaxed border-l-4 border-primary">${inq.message}</div>
+          ${inq.product_name ? `<div class="mb-2"><span class="text-xs bg-primary-50 text-primary px-2 py-0.5 rounded-full font-medium">Product: ${escapeHtml(inq.product_name)}</span></div>` : ''}
+          ${inq.service_name ? `<div class="mb-2"><span class="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Service: ${escapeHtml(inq.service_name)}</span></div>` : ''}
+          <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-700 leading-relaxed border-l-4 border-primary">${escapeHtml(inq.message)}</div>
         </div>
         <div class="px-4 pb-4 flex items-center gap-2 flex-wrap">
           <a href="mailto:${inq.email}?subject=Re: Your inquiry on HyProcure" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1">
@@ -407,8 +390,6 @@ async function deleteInquiry(id) {
 }
 
 function exportInquiries() {
-  const token = getAdminToken();
-  // Create CSV from current page (simple implementation)
   adminAPI('GET', '/inquiries?limit=500').then(res => {
     const inqs = res.data.inquiries;
     const headers = ['ID', 'Type', 'Name', 'Company', 'Email', 'Phone', 'Message', 'Product', 'Status', 'Date'];
@@ -952,7 +933,7 @@ async function submitSupplierSignup(event) {
   btn.disabled = true;
 
   try {
-    await axios.post('/api/supplier-signup', data);
+    await axios.post('/api/v1/supplier-signup', data);
     form.classList.add('hidden');
     document.getElementById('supplier-signup-success').classList.remove('hidden');
   } catch (err) {
@@ -1085,13 +1066,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Admin login check
   if (path === '/admin/login') {
-    const token = localStorage.getItem('hyprocure_admin_token');
-    if (token) {
-      // Verify token is still valid
-      axios.get('/api/admin/verify', { headers: { 'X-Admin-Token': token } })
-        .then(() => { window.location.href = '/admin'; })
-        .catch(() => {}); // Token invalid, stay on login
-    }
+    axios.get('/api/v1/admin/verify', { withCredentials: true })
+      .then(() => { window.location.href = '/admin'; })
+      .catch(() => {});
   }
 
   // Product detail page: keyboard navigation for gallery
